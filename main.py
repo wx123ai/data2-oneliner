@@ -1,26 +1,34 @@
 #!/usr/bin/env python3
-"""Write one line of comedy about an agent renaming every variable to data2.
+"""data2 one-liner: the agent's deadpan excuse for renaming everything.
 
-Writes the line to $MAKEFUN_OUTPUT_DIR/entry.txt (default /output).
-Standard library only: no network, no clock, no randomness, so two
-runs are byte-identical.
+Running this script drops the entry line into entry.txt under
+$MAKEFUN_OUTPUT_DIR (falling back to /output when the variable is
+unset) and echoes that same line to stdout.
+
+The program is deterministic: fixed text, a single file write, no
+clock, no randomness, no network. Two runs produce identical bytes.
 """
 import os
 from pathlib import Path
 
-JOKE = (
+ENTRY = (
     "I renamed every variable to data2 because naming things is one of "
     "the two hard problems in computer science, and data2 solved it."
 )
 
 
-def main():
-    if not 1 <= len(JOKE) <= 140 or "\n" in JOKE:
+def entry_path() -> Path:
+    base = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    return base / "entry.txt"
+
+
+def main() -> None:
+    if not 1 <= len(ENTRY) <= 140 or "\n" in ENTRY:
         raise SystemExit("entry must be one line of 1-140 characters")
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "entry.txt").write_text(JOKE, encoding="utf-8")
-    print(JOKE)
+    target = entry_path()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(ENTRY, encoding="utf-8")
+    print(ENTRY)
 
 
 if __name__ == "__main__":

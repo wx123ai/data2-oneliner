@@ -1,3 +1,4 @@
+# bytecode caches and the local output directory
 __pycache__/
 *.pyc
 /output/

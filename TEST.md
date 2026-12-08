@@ -1,14 +1,14 @@
-# How this entry was checked
+# Verification notes
 
-## Compile
+## Byte-compile the entrypoint
 
 ```bash
 python3 -m py_compile main.py
 ```
 
-Finishes silently, with no errors.
+The command exits quietly when the file compiles cleanly.
 
-## Run twice, compare bytes
+## Two runs, one output
 
 ```bash
 rm -rf /tmp/out-data2-1 /tmp/out-data2-2
@@ -17,16 +17,16 @@ PYTHONDONTWRITEBYTECODE=1 MAKEFUN_OUTPUT_DIR=/tmp/out-data2-2 python3 main.py
 cmp /tmp/out-data2-1/entry.txt /tmp/out-data2-2/entry.txt
 ```
 
-`cmp` stays quiet: the two outputs are byte-identical. `main.py`
-writes a fixed string only — no clock, no random numbers, no
-downloads — so the same source always yields the same text.
+`cmp` prints nothing: both runs wrote byte-identical files. That is
+expected, because `main.py` only writes one fixed string — it reads
+no clock, draws no random numbers and fetches nothing.
 
-## Gate
+## The one-line gate
 
 ```bash
 python3 -c "t=open('/tmp/out-data2-1/entry.txt',encoding='utf-8').read(); print(len(t), repr(t))"
 wc -c /tmp/out-data2-1/entry.txt
 ```
 
-The entry is one line, 129 characters (129 bytes), inside the
-required 1–140 character range, with no trailing newline.
+The entry is a single line of 129 characters (129 bytes), inside the
+1–140 character window, with no trailing newline.
